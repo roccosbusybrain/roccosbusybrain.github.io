@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Rocco: Beat the Morning!</title>
+<meta name="description" content="A free game for kids from Rocco's Busy Brain. Help Rocco, a raccoon with ADHD, do six jobs before the school bus arrives.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:title" content="Beat the Morning! A free game with Rocco"><meta property="og:description" content="Help Rocco, a raccoon with ADHD, do six jobs before the school bus arrives.">
+<meta property="og:image" content="https://roccosbusybrain.github.io/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Lilita One";src:url(lilita-one.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--red:#e0573b;--teal:#3fa7a3;--yellow:#ffd166;--navy:#3d405b;--pink:#f28482;--cream:#fff4dc;--kraft:#d8b98b;--sh:rgba(59,42,26,.3)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--kraft);color:var(--navy);font:18px/1.35 "Lilita One",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--navy);outline-offset:3px;border-radius:12px}
+svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto auto minmax(0,1fr)}
+
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;padding:8px 12px 4px}
+#chart{list-style:none;margin:0;padding:6px 8px;display:flex;gap:6px;background:var(--cream);border-radius:6px;filter:drop-shadow(0 5px 0 var(--sh))}
+#chart li{position:relative;width:46px;height:46px;padding:5px;border-radius:8px;background:#f1e2c2}
+#chart .now{background:var(--yellow)}
+#chart .done .ic{opacity:.35}
+#chart .ic{display:block;width:100%;height:100%}
+#chart .st{position:absolute;right:-6px;bottom:-6px;width:24px;height:24px}
+.tools{display:flex;gap:8px}
+.tools button{height:44px;padding:0 14px;border-radius:8px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:6px;filter:drop-shadow(0 4px 0 var(--sh));white-space:nowrap}
+.tools i{width:28px;height:28px}
+#timer{background:#2c7a77}
+#timer:disabled{opacity:.45;cursor:default}
+
+#road{position:relative;height:42px;margin:6px 12px 0;background:#6b6a72;border-radius:6px;padding:0 62px 0 8px}
+#road::before{content:"";position:absolute;inset:19px 62px auto 10px;height:4px;background:repeating-linear-gradient(90deg,var(--cream) 0 16px,transparent 16px 32px)}
+#track{position:relative;height:100%;margin-right:80px}
+#bus{position:absolute;top:2px;width:80px;height:36px}
+#school{position:absolute;right:6px;bottom:2px;width:54px;height:54px}
+.hurry #bus{animation:wig .4s infinite}
+#tip{justify-self:center;max-width:calc(100% - 24px);margin:10px 0 2px;padding:5px 18px;background:var(--cream);clip-path:polygon(0 6%,3% 0,97% 4%,100% 0,99% 94%,96% 100%,2% 96%,0 100%);font-size:clamp(17px,calc(3.2vmin + 6px),28px);text-align:center;rotate:-.6deg}
+.pop{animation:pop .25s}
+
+#room{position:relative;container-type:size;overflow:hidden;margin-top:4px;background:linear-gradient(var(--wall) 0 72%,var(--floor) 72%);--wall:#bfe0e0;--floor:#8fb9bd}
+#room[data-room=bed],#room[data-room=late]{--wall:#f3d9a0;--floor:#b98b5c}
+#room[data-room=kitchen]{--wall:#f6c9b8;--floor:#c98f62}
+#room[data-room=hall]{--wall:#cfe0b5;--floor:#a97c50}
+#room[data-room=home],#room[data-room=won]{--wall:#a6d4e4;--floor:#5f9b4b}
+#room[data-room=sat]{--wall:#ffd166;--floor:#f0a860}
+#room::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .14 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+#hero{position:absolute;left:2cqw;bottom:2cqh;height:min(70cqh,42cqw);aspect-ratio:400/520}
+#rocco{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 8px 0 var(--sh))}
+#thought{position:absolute;left:70%;top:-12%;width:44%;aspect-ratio:1;padding:9%;border-radius:50%;background:#fffaf0;filter:drop-shadow(0 5px 0 var(--sh));scale:var(--k,.5);transform-origin:10% 90%;z-index:4}
+#say{position:absolute;left:30%;bottom:94%;width:max-content;max-width:min(46cqw,300px);padding:8px 14px;border-radius:14px;background:#fffaf0;filter:drop-shadow(0 5px 0 var(--sh));z-index:5;pointer-events:none}
+#play{position:absolute;inset:3cqh 2cqw 4cqh 38cqw;--u:min(13cqw,24cqh)}
+#items{position:absolute;inset:0}
+.item,#dis{position:absolute;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));translate:-50% -50%;rotate:var(--r,0deg);filter:drop-shadow(0 6px 0 var(--sh));transition:left .28s cubic-bezier(.2,.9,.3,1.25),top .28s cubic-bezier(.2,.9,.3,1.25),scale .25s,opacity .25s}
+.item>span{display:block;width:100%;height:100%}
+.decor{pointer-events:none}
+.item:active{scale:.93}
+.fly{scale:.4;opacity:0;top:-20%!important}
+.pack{scale:.2}
+.run{animation:hop .4s infinite}
+#dis{z-index:3;animation:bob 1s infinite alternate}
+#dis::before{content:"";position:absolute;inset:-12%;border-radius:50%;border:5px dashed #fffaf0;pointer-events:none}
+.stuck #items{opacity:.45}
+.stuck #rocco{animation:sway 1s infinite alternate}
+.calm #room{box-shadow:inset 0 0 0 8px var(--teal)}
+.wig{animation:wig .3s}
+#meter{position:absolute;left:10%;right:10%;bottom:-1cqh;height:18px;background:rgba(59,42,26,.25);border-radius:9px;z-index:2;pointer-events:none}
+#meter i{display:block;height:100%;width:0;background:var(--yellow);border-radius:9px}
+.lace{position:absolute;left:10%;right:10%;top:24%;height:34px;border-radius:17px;background:var(--red)}
+.lace b{position:absolute;left:31%;right:31%;top:0;bottom:0;background:#6fae58}
+.lace i{position:absolute;top:50%;width:52px;height:52px;translate:-50% -50%;filter:drop-shadow(0 3px 0 var(--sh))}
+
+#screen{position:absolute;inset:0;z-index:6;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(8px,1.8cqh,16px);padding:12px 16px 20px;text-align:center}
+#screen>*{flex:none}
+#screen p{margin:0;max-width:34em;font-size:clamp(17px,calc(2.6cqmin + 7px),24px);background:var(--cream);padding:8px 18px;border-radius:8px}
+#screen .small{font-size:16px;padding:2px 12px}
+.cast{display:flex;align-items:flex-end;justify-content:center;gap:3cqw;filter:drop-shadow(0 6px 0 var(--sh))}
+.big{height:min(34cqh,50cqw);aspect-ratio:400/520}
+.mid{width:min(18cqh,22cqw);aspect-ratio:1}
+.wide{width:min(52cqh,46cqw);aspect-ratio:256/112}
+.tiles{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px .5em;font-size:clamp(30px,8.4cqmin,66px);line-height:1;font-weight:400}
+.tiles span{display:flex}
+.tiles b{font-weight:400;padding:.14em .16em;min-width:.72em;color:#fff;background:var(--red);rotate:var(--r);filter:drop-shadow(0 4px 0 var(--sh));animation:pop .3s backwards;animation-delay:calc(var(--i)*60ms)}
+.tiles b:nth-child(5n+2){background:var(--teal)}
+.tiles b:nth-child(5n+3){background:var(--yellow);color:var(--navy)}
+.tiles b:nth-child(5n+4){background:var(--navy)}
+.tiles b:nth-child(5n){background:var(--pink)}
+#screen .grown{font-size:16px;color:var(--navy);padding:12px 16px}
+#screen button{min-height:56px;padding:8px 34px;border-radius:10px;background:#c4442a;color:#fff;font-size:26px;filter:drop-shadow(0 6px 0 var(--sh))}
+#screen button:active{translate:0 4px}
+.fixes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#screen .fixes button{font-size:20px;padding:8px 20px}
+#screen .fixes button+button{background:#2c7a77}
+.stickers{display:flex;gap:8px}
+.stickers span{width:clamp(38px,9cqmin,64px);aspect-ratio:1;padding:6px;background:#fffaf0;border-radius:50%;display:grid;place-items:center}
+.stickers .no svg{filter:brightness(0);opacity:.18}
+
+@container (max-aspect-ratio:1/1){
+#play{inset:2cqh 3cqw 40cqh 3cqw;--u:min(23cqw,15cqh)}
+#hero{height:36cqh;left:8cqw}
+#say{bottom:auto;top:30%;left:104%;max-width:44cqw}
+#thought{left:100%;top:-4%}
+}
+@media(max-height:430px){
+header{padding:4px 8px 0}
+#chart li{width:34px;height:34px}
+#chart .st{width:18px;height:18px}
+#road{height:26px;margin-top:4px}
+#road::before{top:11px}
+#bus{width:52px;height:23px}
+#track{margin-right:52px}
+#school{width:36px;height:36px}
+#tip{margin-top:4px;padding:2px 16px}
+}
+@keyframes pop{from{scale:1.8;opacity:0}}
+@keyframes wig{0%,100%{transform:none}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes bob{to{transform:translateY(-8%)}}
+@keyframes hop{50%{transform:translateY(-12%) rotate(6deg)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style></head><body>
+<main id="app">
+<header>
+<ul id="chart" aria-label="Rocco's morning chart"></ul>
+<div class="tools"><button id="timer"><i></i><span></span></button><button id="snd">Sound on</button></div>
+</header>
+<div id="road" aria-hidden="true"><div id="track"><div id="bus"></div></div><div id="school"></div></div>
+<div id="tip" role="status">Good morning!</div>
+<section id="room" data-room="home">
+<div id="hero"><button id="rocco" aria-label="Rocco. Tap to wake him up"></button><button id="thought" aria-label="Pop the thought" hidden></button><div id="say" hidden></div></div>
+<div id="play"><div id="items"></div><button id="dis" hidden></button><div id="meter" hidden><i></i></div></div>
+<div id="screen"></div>
+</section>
+</main>
+<script>GROWNUPS="../grown-ups.html"</script>
+<script src="game.js"></script>
+</body></html>
